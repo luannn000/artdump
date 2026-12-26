@@ -1,6 +1,7 @@
 import {
   ConnectedSocket,
   MessageBody,
+  OnGatewayDisconnect,
   SubscribeMessage,
   WebSocketGateway,
   WsResponse,
@@ -9,7 +10,7 @@ import { RoomsService } from './rooms.service.js';
 import { Socket } from 'net';
 
 @WebSocketGateway()
-export class RoomsGateway {
+export class RoomsGateway implements OnGatewayDisconnect {
   constructor(private readonly roomsService: RoomsService) {}
 
   @SubscribeMessage('rooms.enter')
@@ -18,5 +19,9 @@ export class RoomsGateway {
     @MessageBody() code: string,
   ): Promise<WsResponse<string>> {
     return this.roomsService.enterRoom(client, code);
+  }
+
+  handleDisconnect(client: any, reason?: string) {
+    throw new Error('Method not implemented.');
   }
 }

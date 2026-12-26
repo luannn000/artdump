@@ -2,6 +2,11 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { RoomsModule } from './rooms/rooms.module.js';
+import { MouseModule } from './mouse/mouse.module.js';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const currentDir = dirname(fileURLToPath(import.meta.url));
 
 @Module({
   imports: [
@@ -15,12 +20,13 @@ import { RoomsModule } from './rooms/rooms.module.js';
         username: config.get<string>('DB_USERNAME'),
         password: config.get<string>('DB_PASSWORD'),
         database: config.get<string>('DB_NAME'),
-        entities: [__dirname + '/**/*.entity{.ts,.js}'],
+        entities: [join(currentDir, '/**/*.entity{.ts,.js}')],
         synchronize: true,
         autoLoadEntities: true,
       }),
     }),
     RoomsModule,
+    MouseModule,
   ],
 })
 export class AppModule {}
