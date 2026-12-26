@@ -1,27 +1,12 @@
-import {
-  ConnectedSocket,
-  MessageBody,
-  OnGatewayDisconnect,
-  SubscribeMessage,
-  WebSocketGateway,
-  WsResponse,
-} from '@nestjs/websockets';
+import { OnGatewayDisconnect, WebSocketGateway } from '@nestjs/websockets';
 import { RoomsService } from './rooms.service.js';
-import { Socket } from 'net';
+import { Socket } from 'socket.io';
 
 @WebSocketGateway()
 export class RoomsGateway implements OnGatewayDisconnect {
   constructor(private readonly roomsService: RoomsService) {}
-
-  @SubscribeMessage('rooms.enter')
-  async enterRoom(
-    @ConnectedSocket() client: Socket,
-    @MessageBody() code: string,
-  ): Promise<WsResponse<string>> {
-    return this.roomsService.enterRoom(client, code);
-  }
-
-  handleDisconnect(client: any, reason?: string) {
+  
+  handleDisconnect(client: Socket, reason?: string) {
     throw new Error('Method not implemented.');
   }
 }

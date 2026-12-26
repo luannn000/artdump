@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { RoomsModule } from './rooms/rooms.module.js';
-import { MouseModule } from './mouse/mouse.module.js';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { RoomsModule } from './rooms/rooms.module.js';
+import { CursorsModule } from './cursors/cursors.module.js';
+import { LinesModule } from './lines/lines.module.js';
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
 
@@ -26,7 +27,8 @@ const currentDir = dirname(fileURLToPath(import.meta.url));
       }),
     }),
     RoomsModule,
-    MouseModule,
+    CursorsModule,
+    LinesModule,
   ],
 })
 export class AppModule {}
