@@ -31,7 +31,6 @@ class LineDto {
 
   @IsNotEmpty()
   @IsNumber()
-  @Length(0, 32)
   width: number;
 }
 

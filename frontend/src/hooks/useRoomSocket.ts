@@ -45,8 +45,8 @@ function useRoomSocket({
           : [...prev, res];
       });
     });
-    socket.on("line.undone", (res) => {
-      console.log(res);
+    socket.on("line.undone", (res: LineDto) => {
+      setLines((prev) => prev.filter((line) => line.id !== res.id));
     });
     socket.on("room.left", (res: string) => {
       setCursors((prev) => prev.filter((p) => p.id != res));

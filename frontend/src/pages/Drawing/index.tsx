@@ -44,6 +44,7 @@ function Drawing() {
 
       const newLine: LineDto = {
         id: crypto.randomUUID(),
+        userId: socket.id,
         tool: lineTool,
         points: pos ? [pos.x, pos.y] : [],
         color: color,
@@ -86,7 +87,7 @@ function Drawing() {
   }, []);
 
   useRoomSocket({ socket, params, setLines, setCursors });
-  useDocumentEvents({ socket, color });
+  useDocumentEvents({ socket, color, setLines });
 
   return (
     <main>

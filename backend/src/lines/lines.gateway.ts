@@ -13,7 +13,18 @@ export class LinesGateway {
   constructor(private readonly linesService: LinesService) {}
 
   @SubscribeMessage('line.draw')
-  lineDraw(@ConnectedSocket() client: Socket, @MessageBody() data: LineDto) {
-    return this.linesService.lineDraw(client, data);
+  async lineDraw(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() data: LineDto,
+  ) {
+    return await this.linesService.lineDraw(client, data);
+  }
+
+  @SubscribeMessage('line.undo')
+  async lineUndo(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() data: LineDto,
+  ) {
+    return await this.linesService.lineUndo(client, data);
   }
 }
