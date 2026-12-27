@@ -1,4 +1,9 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 
 @Entity()
 class Line {
@@ -19,6 +24,9 @@ class Line {
 
   @Column('float')
   width: number;
+
+  @CreateDateColumn()
+  createdAt: Date;
 }
 
 export default Line;

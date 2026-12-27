@@ -17,7 +17,10 @@ export class RoomsService {
     await client.join(data.code);
     client.data.roomCode = data.code;
 
-    const lines = await this.lineRepository.findBy({ roomCode: data.code });
+    const lines = await this.lineRepository.find({
+      where: { roomCode: data.code },
+      order: { createdAt: 'ASC' },
+    });
 
     return { code: data.code, lines };
   }

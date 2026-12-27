@@ -16,6 +16,7 @@ export class LinesService {
     const line: Line = {
       ...data,
       roomCode: (client.data as ClientDataInterface).roomCode,
+      createdAt: new Date(Date.now()),
     };
 
     client
@@ -26,11 +27,10 @@ export class LinesService {
   }
 
   async lineUndo(client: Socket, data: LineDto) {
-    console.log((client.data as ClientDataInterface).roomCode);
-
     const line: Line = {
       ...data,
       roomCode: (client.data as ClientDataInterface).roomCode,
+      createdAt: new Date(Date.now()),
     };
 
     client
