@@ -45,9 +45,6 @@ function useRoomSocket({
           : [...prev, res];
       });
     });
-    socket.on("room.saved", (res) => {
-      console.log(res);
-    });
     socket.on("line.undone", (res) => {
       console.log(res);
     });
@@ -58,7 +55,6 @@ function useRoomSocket({
     return () => {
       socket.off("cursor.moved");
       socket.off("line.drawn");
-      socket.off("room.saved");
       socket.off("line.undone");
       socket.off("room.left");
       socket.disconnect();

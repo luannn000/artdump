@@ -3,14 +3,14 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { Layer, Line, Stage } from "react-konva";
 import { getTool } from "../../utils/drawing-utils";
 import { useParams } from "react-router";
-
-import "./styles.css";
 import useRoomSocket from "../../hooks/useRoomSocket";
 import type { LineDto } from "../../interfaces/line";
 import type { CursorDto } from "../../interfaces/cursor";
 import socket from "../../server/socket";
-import Cursor from "../../components/cursor";
+import Cursor from "../../components/Cursor";
 import useDocumentEvents from "../../hooks/useDocumentEvents";
+
+import "./styles.css";
 
 function Drawing() {
   const params = useParams<{ code: string }>();
