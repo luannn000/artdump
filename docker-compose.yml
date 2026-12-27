@@ -1,53 +1,36 @@
 services:
-  postgres:
-    image: postgres:17-alpine
-    container_name: artdump-postgres
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: ${DB_USERNAME:-postgres}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-artdump}
-      POSTGRES_DB: ${DB_NAME:-postgres}
-    ports:
-      - "${DB_PORT:-5432}:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres} -d ${DB_NAME:-postgres}"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
     container_name: artdump-backend
     restart: unless-stopped
-    depends_on:
-      postgres:
-        condition: service_healthy
     environment:
       PORT: 3000
-      DB_HOST: postgres
+      DB_HOST: shared-postgres
       DB_PORT: 5432
-      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_USERNAME: ${DB_USERNAME:-artdump}
       DB_PASSWORD: ${DB_PASSWORD:-artdump}
-      DB_NAME: ${DB_NAME:-postgres}
+      DB_NAME: ${DB_NAME:-artdump}
     ports:
-      - "${BACKEND_PORT:-3000}:3000"
+      - "127.0.0.1:${BACKEND_PORT:-3001}:3000"
+    networks:
+      - default
+      - db
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
+        VITE_API_URL: ${VITE_API_URL:-/api}
     container_name: artdump-frontend
     restart: unless-stopped
     depends_on:
       - backend
     ports:
-      - "${FRONTEND_PORT:-5173}:80"
+      - "127.0.0.1:${FRONTEND_PORT:-8081}:80"
 
-volumes:
-  postgres_data:
+networks:
+  db:
+    external: true
