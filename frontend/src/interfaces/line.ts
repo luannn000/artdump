@@ -1,4 +1,5 @@
 export interface LineDto {
+  id?: string;
   userId?: string;
   tool: "pen" | "eraser";
   points: number[];

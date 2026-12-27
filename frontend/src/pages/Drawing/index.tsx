@@ -20,6 +20,7 @@ function Drawing() {
   const [color, setColor] = useState<string>("#000000");
   const [stroke, setStroke] = useState<number>(5);
   const isDrawing = useRef(false);
+  const currentLine = useRef<LineDto | null>(null);
 
   const [cursors, setCursors] = useState<CursorDto[]>([]);
 
@@ -41,44 +42,48 @@ function Drawing() {
       const pos = e.target.getStage()?.getPointerPosition();
       const lineTool = getTool(e, tool);
 
-      setLines([
-        ...lines,
-        {
-          tool: lineTool,
-          points: pos ? [pos.x, pos.y] : [],
-          color: color,
-          width: stroke,
-        },
-      ]);
+      const newLine: LineDto = {
+        id: crypto.randomUUID(),
+        tool: lineTool,
+        points: pos ? [pos.x, pos.y] : [],
+        color: color,
+        width: stroke,
+      };
+      currentLine.current = newLine;
+
+      setLines((prev) => [...prev, newLine]);
+      socket.emit("line.draw", newLine);
     },
-    [isDrawing, lines, color, stroke, tool],
+    [color, stroke, tool],
   );
 
   const onMouseMove = useCallback(
     (e: KonvaEventObject<MouseEvent | TouchEvent, Node<NodeConfig>>) => {
-      if (!isDrawing.current) return;
+      if (!isDrawing.current || !currentLine.current) return;
       const stage = e.target.getStage();
       const point = stage!.getPointerPosition();
+      if (!point) return;
 
-      setLines((prevLines) => {
-        const lastLine = prevLines[prevLines.length - 1];
-        if (!lastLine) return prevLines;
+      currentLine.current = {
+        ...currentLine.current,
+        points: [...currentLine.current.points, point.x, point.y],
+      };
 
-        return [
-          ...prevLines.slice(0, -1),
-          {
-            ...lastLine,
-            points: [...lastLine.points, point!.x, point!.y],
-          },
-        ];
-      });
+      const updatedLine = currentLine.current;
+      setLines((prevLines) => [...prevLines.slice(0, -1), updatedLine]);
+      socket.emit("line.draw", updatedLine);
     },
-    [isDrawing, lines, color, stroke, tool],
+    [],
   );
 
   const onMouseUp = useCallback(() => {
     isDrawing.current = false;
-  }, [isDrawing]);
+
+    if (currentLine.current) {
+      socket.emit("line.draw", currentLine.current);
+      currentLine.current = null;
+    }
+  }, []);
 
   useRoomSocket({ socket, params, setLines, setCursors });
   useDocumentEvents({ socket, color });
@@ -110,8 +115,8 @@ function Drawing() {
       </div>
       {cursorsUI}
       <Stage
-        width={window.innerWidth * 3}
-        height={window.innerHeight * 3}
+        width={window.innerWidth}
+        height={window.innerHeight}
         onContextMenu={(e) => e.evt.preventDefault()}
         onMouseDown={onMouseDown}
         onMouseMove={onMouseMove}
@@ -129,6 +134,7 @@ function Drawing() {
               strokeWidth={line.width}
               lineCap="round"
               lineJoin="round"
+              tension={0.5}
               globalCompositeOperation={
                 line.tool === "eraser" ? "destination-out" : "source-over"
               }

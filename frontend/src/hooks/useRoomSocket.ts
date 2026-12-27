@@ -21,7 +21,6 @@ function useRoomSocket({
     socket.connect();
 
     socket.emit("room.join", { code: params.code }, (res: RoomDto) => {
-      console.log();
       setLines(res.lines);
     });
 
@@ -38,11 +37,13 @@ function useRoomSocket({
         return [...prev, res];
       });
     });
-    socket.on("cursor.color-changed", (res) => {
-      console.log(res);
-    });
     socket.on("line.drawn", (res) => {
-      console.log(res);
+      setLines((prev) => {
+        const exists = res.id && prev.some((line) => line.id === res.id);
+        return exists
+          ? prev.map((line) => (line.id === res.id ? res : line))
+          : [...prev, res];
+      });
     });
     socket.on("room.saved", (res) => {
       console.log(res);
@@ -50,13 +51,12 @@ function useRoomSocket({
     socket.on("line.undone", (res) => {
       console.log(res);
     });
-    socket.on("room.left", (res) => {
-      console.log(res);
+    socket.on("room.left", (res: string) => {
+      setCursors((prev) => prev.filter((p) => p.id != res));
     });
 
     return () => {
       socket.off("cursor.moved");
-      socket.off("cursor.color-changed");
       socket.off("line.drawn");
       socket.off("room.saved");
       socket.off("line.undone");

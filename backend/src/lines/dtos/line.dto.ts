@@ -11,6 +11,10 @@ import {
 class LineDto {
   @IsNotEmpty()
   @IsString()
+  id: string;
+
+  @IsNotEmpty()
+  @IsString()
   userId: string;
 
   @IsNotEmpty()
