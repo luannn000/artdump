@@ -1,9 +1,8 @@
 import { Module } from '@nestjs/common';
 import { CursorsService } from './cursors.service.js';
-import { CursorsController } from './cursors.controller.js';
+import { CursorsGateway } from './cursors.gateway.js';
 
 @Module({
-  controllers: [CursorsController],
-  providers: [CursorsService],
+  providers: [CursorsGateway, CursorsService],
 })
 export class CursorsModule {}

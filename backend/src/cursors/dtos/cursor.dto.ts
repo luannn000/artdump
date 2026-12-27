@@ -3,6 +3,7 @@ import {
   IsHexColor,
   IsNotEmpty,
   IsNumber,
+  IsOptional,
   IsString,
   ValidateNested,
 } from 'class-validator';
@@ -16,9 +17,9 @@ class PointDto {
 }
 
 class CursorDto {
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
-  id: string;
+  id?: string;
 
   @IsNotEmpty()
   @IsHexColor()

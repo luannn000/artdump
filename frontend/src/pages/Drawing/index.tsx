@@ -1,21 +1,30 @@
 import type { KonvaEventObject, Node, NodeConfig } from "konva/lib/Node";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { Layer, Line, Stage } from "react-konva";
 import { getTool } from "../../utils/drawing-utils";
+import { useParams } from "react-router";
 
 import "./styles.css";
+import useRoomSocket from "../../hooks/useRoomSocket";
+import type { LineDto } from "../../interfaces/line";
+import type { CursorDto } from "../../interfaces/cursor";
+import socket from "../../server/socket";
 
 function Drawing() {
-  const [lines, setLines] = useState<
-    { tool: string; points: number[]; color: string; width: number }[]
-  >([]);
+  const params = useParams<{ code: string }>();
+
+  const [lines, setLines] = useState<LineDto[]>([]);
   const [tool, setTool] = useState<"pen" | "eraser">("pen");
   const [color, setColor] = useState<string>("#000000");
   const [stroke, setStroke] = useState<number>(5);
   const isDrawing = useRef(false);
 
-  const isTouchDevice =
-    "ontouchstart" in window || navigator.maxTouchPoints > 0;
+  const [cursors, setCursors] = useState<CursorDto[]>([]);
+
+  const isTouchDevice = useMemo(
+    () => "ontouchstart" in window || navigator.maxTouchPoints > 0,
+    [],
+  );
 
   const onMouseDown = useCallback(
     (e: KonvaEventObject<MouseEvent | TouchEvent, Node<NodeConfig>>) => {
@@ -55,6 +64,11 @@ function Drawing() {
           },
         ];
       });
+
+      if (isTouchDevice || point == null) return;
+
+      const cursor: CursorDto = { color, pos: { x: point.x, y: point.y } };
+      socket.emit("cursor.move", cursor);
     },
     [isDrawing, lines, color, stroke, tool],
   );
@@ -62,6 +76,8 @@ function Drawing() {
   const onMouseUp = useCallback(() => {
     isDrawing.current = false;
   }, [isDrawing]);
+
+  useRoomSocket({ socket, params });
 
   return (
     <main>
