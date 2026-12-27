@@ -9,6 +9,8 @@ import useRoomSocket from "../../hooks/useRoomSocket";
 import type { LineDto } from "../../interfaces/line";
 import type { CursorDto } from "../../interfaces/cursor";
 import socket from "../../server/socket";
+import Cursor from "../../components/cursor";
+import useDocumentEvents from "../../hooks/useDocumentEvents";
 
 function Drawing() {
   const params = useParams<{ code: string }>();
@@ -25,6 +27,12 @@ function Drawing() {
     () => "ontouchstart" in window || navigator.maxTouchPoints > 0,
     [],
   );
+
+  const cursorsUI = useMemo(() => {
+    return cursors.map((c) => (
+      <Cursor key={c.id} color={c.color} pos={c.pos} />
+    ));
+  }, [cursors]);
 
   const onMouseDown = useCallback(
     (e: KonvaEventObject<MouseEvent | TouchEvent, Node<NodeConfig>>) => {
@@ -64,11 +72,6 @@ function Drawing() {
           },
         ];
       });
-
-      if (isTouchDevice || point == null) return;
-
-      const cursor: CursorDto = { color, pos: { x: point.x, y: point.y } };
-      socket.emit("cursor.move", cursor);
     },
     [isDrawing, lines, color, stroke, tool],
   );
@@ -77,7 +80,8 @@ function Drawing() {
     isDrawing.current = false;
   }, [isDrawing]);
 
-  useRoomSocket({ socket, params });
+  useRoomSocket({ socket, params, setLines, setCursors });
+  useDocumentEvents({ socket, color });
 
   return (
     <main>
@@ -104,6 +108,7 @@ function Drawing() {
           onChange={(e) => setStroke(Number(e.target.value))}
         />
       </div>
+      {cursorsUI}
       <Stage
         width={window.innerWidth * 3}
         height={window.innerHeight * 3}

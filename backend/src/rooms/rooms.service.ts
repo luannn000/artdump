@@ -19,7 +19,7 @@ export class RoomsService {
 
     const lines = await this.lineRepository.findBy({ roomCode: data.code });
 
-    return lines;
+    return { code: data.code, lines };
   }
 
   async saveRoom(client: Socket, line: LineDto) {
@@ -40,6 +40,7 @@ export class RoomsService {
     }
 
     await client.leave(roomCode);
+    client.to(roomCode).emit('room.left', client.id);
     delete client.data.roomCode;
   }
 }
