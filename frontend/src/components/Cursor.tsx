@@ -13,7 +13,7 @@ function Cursor({ color, pos }: CursorDto) {
         transition: "left 50ms linear, top 50ms linear",
       }}
     >
-      <PenTool color={color} />
+      <PenTool color={color} fill={`color-mix(in srgb, ${color}, white 80%`} />
     </div>
   );
 }
