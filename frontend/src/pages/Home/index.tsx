@@ -17,7 +17,7 @@ function Home() {
 
   return (
     <main id="content">
-      <h1 id="title">ArtDump</h1>
+      <h1 id="title">ARTDump</h1>
 
       <div id="code-div">
         <label htmlFor="code">Code:</label>
