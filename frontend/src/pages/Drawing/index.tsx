@@ -116,8 +116,8 @@ function Drawing() {
       </div>
       {cursorsUI}
       <Stage
-        width={window.innerWidth}
-        height={window.innerHeight}
+        width={1920}
+        height={1200}
         onContextMenu={(e) => e.evt.preventDefault()}
         onMouseDown={onMouseDown}
         onMouseMove={onMouseMove}
